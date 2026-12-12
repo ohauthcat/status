@@ -74,7 +74,14 @@
     };
   }
 
-  const api = { MAJOR_MINUTES, dayKey, parseStartTime, dayState, uptimePercent, pickSnapshot };
+  // The words before the hero time stamp. Data read live this visit is
+  // "Updated"; a published or cached snapshot (or data kept after a failed
+  // refresh) is "Last checked", so an old time never reads as current.
+  function stampLabel(live) {
+    return live === true ? "Updated" : "Last checked";
+  }
+
+  const api = { MAJOR_MINUTES, dayKey, parseStartTime, dayState, uptimePercent, pickSnapshot, stampLabel };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OhcStatus = api;
 })(this);

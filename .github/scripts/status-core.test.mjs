@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { dayState, uptimePercent, parseStartTime, pickSnapshot } = require("../../site/status-core.js");
+const { dayState, uptimePercent, parseStartTime, pickSnapshot, stampLabel } = require("../../site/status-core.js");
 
 const START = "2026-11-03";
 const TODAY = "2026-11-20";
@@ -53,4 +53,10 @@ test("picks the newest valid snapshot", () => {
   assert.equal(picked.issues.length, 1);
   assert.deepEqual(pickSnapshot([older]).issues, []);
   assert.equal(pickSnapshot([undefined, "x"]), null);
+});
+
+test("only data read live on this visit is labelled as updated", () => {
+  assert.equal(stampLabel(true), "Updated");
+  assert.equal(stampLabel(false), "Last checked");
+  assert.equal(stampLabel(undefined), "Last checked");
 });

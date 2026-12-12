@@ -6,7 +6,7 @@
 // row ever flashes an unknown state while the live data loads.
 "use strict";
 
-const { dayKey, dayState: coreDayState, uptimePercent, parseStartTime, pickSnapshot } = window.OhcStatus;
+const { dayKey, dayState: coreDayState, uptimePercent, parseStartTime, pickSnapshot, stampLabel } = window.OhcStatus;
 
 const REPO = "ohauthcat/status";
 // A local preview (localhost) reads the sample data in ../preview instead.
@@ -134,9 +134,9 @@ function incidentNode(issue) {
   ]);
 }
 
-// The hero: headline, the "updated" stamp and the live panel. `at` is when
-// the data shown was read.
-function renderHero(sites, openIssues, at = new Date()) {
+// The hero: headline, the time stamp and the live panel. `at` is when the
+// data shown was read; `live` is true only for data fetched on this visit.
+function renderHero(sites, openIssues, at = new Date(), live = true) {
   const monitored = sites.length > 0;
   const components = GROUPS.flatMap((g) => g.items);
   const states = components.map((c) => currentState(sites.find((s) => s.slug === c.slug)));
@@ -170,7 +170,7 @@ function renderHero(sites, openIssues, at = new Date()) {
   $("lede").textContent = lede;
   const updated = $("updated");
   const sameDay = at.toDateString() === new Date().toDateString();
-  updated.textContent = `Updated ${sameDay
+  updated.textContent = `${stampLabel(live)} ${sameDay
     ? at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" })
     : formatTime(at.toISOString())}`;
   updated.title = at.toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -326,10 +326,10 @@ function renderSkeleton() {
   ]));
 }
 
-function render(sites, issues, at) {
+function render(sites, issues, at, live = true) {
   window.__sites = sites;
   const open = issues.filter((i) => i.state === "open");
-  renderHero(sites, open, at);
+  renderHero(sites, open, at, live);
   renderActive(open);
   renderComponents(sites, issues);
   renderHistory(issues);
@@ -396,10 +396,16 @@ async function load() {
   if (sites === null) {
     if (LAST) {
       // Keep the last known state on screen; its stamp says how old it is.
-      if (issues !== null) render(LAST.sites, issues, LAST.at);
+      if (issues !== null) render(LAST.sites, issues, LAST.at, false);
       return;
     }
     render([], issues || [], new Date());
+    // Nothing to show yet: say so in the panel too, not "Not live yet".
+    $("updated").textContent = "";
+    $("panel-pill").textContent = "Unavailable";
+    $("foot-left").textContent = "Retrying every 5 minutes";
+    $("foot-right").textContent = "";
+    document.querySelectorAll("#now-rows .state").forEach((node) => { node.textContent = "Unknown"; });
     $("headline").textContent = "Status data could not be loaded.";
     $("lede").replaceChildren(
       document.createTextNode("Try again in a minute, or see the incidents on "),
@@ -421,7 +427,7 @@ const initial = pickSnapshot([window.__STATUS_SNAPSHOT, readCache()]);
 if (initial) {
   SINCE = initial.since;
   LAST = { sites: initial.sites, issues: initial.issues, at: new Date(initial.at) };
-  render(LAST.sites, LAST.issues, LAST.at);
+  render(LAST.sites, LAST.issues, LAST.at, false);
 } else {
   renderSkeleton();
 }
