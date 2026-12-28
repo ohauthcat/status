@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { parseStartTime } = require("../../site/status-core.js");
+const { parseStartTime, parseLastCheck } = require("../../site/status-core.js");
 
 // Only the incident fields the page reads.
 export function slimIssue(issue) {
@@ -26,9 +26,10 @@ export function slimIssue(issue) {
   };
 }
 
-export function buildSnapshot({ sites, since, issues, now = new Date() }) {
+export function buildSnapshot({ sites, since, issues, checkedAt = null, now = new Date() }) {
   const data = {
     at: now.toISOString(),
+    checkedAt,
     sites: Array.isArray(sites) ? sites : [],
     since: since && typeof since === "object" ? since : {},
     issues: (Array.isArray(issues) ? issues : []).map(slimIssue).filter(Boolean),
@@ -54,19 +55,18 @@ export async function readSince(historyDir) {
   return since;
 }
 
-async function fetchIssues() {
+// One read of this repository's GitHub API, or null when it fails.
+async function fetchRepo(path) {
   const repo = process.env.GITHUB_REPOSITORY;
-  if (!repo) return [];
+  if (!repo) return null;
   const token = process.env.GITHUB_TOKEN;
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/issues?state=all&labels=status&per_page=100`, {
+    const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
       headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data) ? data : [];
+    return res.ok ? await res.json() : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -80,7 +80,12 @@ async function main() {
   } catch {
     sites = [];
   }
-  const text = buildSnapshot({ sites, since: await readSince(historyDir), issues: await fetchIssues() });
+  const text = buildSnapshot({
+    sites,
+    since: await readSince(historyDir),
+    issues: await fetchRepo("/issues?state=all&labels=status&per_page=100"),
+    checkedAt: parseLastCheck(await fetchRepo("/actions/workflows/uptime.yml/runs?status=success&per_page=1")),
+  });
   await writeFile(out, text);
   console.log(`wrote ${out} with ${sites.length} sites`);
 }

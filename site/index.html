@@ -12,8 +12,9 @@
 <meta name="theme-color" content="#f7f7fd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f1d" media="(prefers-color-scheme: dark)">
 <script src="theme-init.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="alternate" type="application/atom+xml" title="OhAuthCat status incidents" href="feed.xml">
+<noscript><style>.panel, main, .theme-control, .nav-links a[href="#history"] { display: none; } .hero { border-bottom: 0; }</style></noscript>
 </head>
 <body>
 <header class="hero">
@@ -34,6 +35,8 @@
         <p class="mono kicker"><span>Status</span> <b id="updated"></b></p>
         <h1 id="headline">OhAuthCat status.</h1>
         <p class="lede" id="lede">Live status of OhAuthCat sign-in, directory sync, the management API, the dashboard and the setup portal.</p>
+        <p class="stale" id="stale" role="status" hidden></p>
+        <noscript><p class="stale">This page needs JavaScript to show the live status. Without it, see <a href="https://github.com/ohauthcat/status#readme">the latest results</a> and <a href="https://github.com/ohauthcat/status/issues?q=label%3Astatus">all incidents</a> on GitHub.</p></noscript>
         <div class="actions">
           <a class="button" href="feed.xml" type="application/atom+xml">Subscribe to updates</a>
           <a class="mono addr" href="mailto:support@ohauthcat.com">support@ohauthcat.com</a>
@@ -50,7 +53,7 @@
         </div>
         <ol class="rows" id="now-rows"></ol>
         <div class="panel-foot mono" id="panel-foot">
-          <span id="foot-left">Checks run every 5 minutes</span>
+          <span id="foot-left">Loading</span>
           <span id="foot-right"></span>
         </div>
       </section>
@@ -89,7 +92,7 @@
 
 <footer class="foot">
   <div class="wrap foot-row">
-    <p>Checks run every 5 minutes from GitHub, outside our own infrastructure. Times are in your time zone.</p>
+    <p>Checks run from GitHub, outside our own infrastructure. Times are in your time zone; days are UTC days.</p>
     <p>If this address doesn't load, the same page is at <a href="https://ohauthcat.github.io/status/">ohauthcat.github.io/status</a>.</p>
     <fieldset class="theme-control">
       <legend>Theme</legend>
@@ -104,8 +107,8 @@
 
 <div class="tip mono" id="tip" role="tooltip" hidden></div>
 <script src="snapshot.js"></script>
-<script src="status-core.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="status-core.js?v=3"></script>
+<script src="app.js?v=6"></script>
 <script src="theme.js" defer></script>
 </body>
 </html>

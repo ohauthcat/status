@@ -18,9 +18,11 @@ test("writes a script that sets the snapshot", () => {
     sites: [{ slug: "scim", status: "up", dailyMinutesDown: {} }],
     since: { scim: "2026-11-15" },
     issues: [],
+    checkedAt: "2026-11-19T23:55:00.000Z",
     now: new Date("2026-11-20T00:00:00Z"),
   }));
   assert.equal(snap.at, "2026-11-20T00:00:00.000Z");
+  assert.equal(snap.checkedAt, "2026-11-19T23:55:00.000Z");
   assert.equal(snap.sites[0].slug, "scim");
   assert.deepEqual(snap.since, { scim: "2026-11-15" });
 });
@@ -41,7 +43,7 @@ test("keeps only the incident fields the page reads and drops bad rows", () => {
 
 test("empty or missing inputs give an empty snapshot", () => {
   const snap = evaluate(buildSnapshot({ sites: null, since: null, issues: "x" }));
-  assert.deepEqual([snap.sites, snap.since, snap.issues], [[], {}, []]);
+  assert.deepEqual([snap.sites, snap.since, snap.issues, snap.checkedAt], [[], {}, [], null]);
 });
 
 test("reads each site's first check day from history yml files", async () => {
