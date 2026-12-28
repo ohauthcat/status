@@ -14,6 +14,10 @@ sites:
   - name: Hosted sign-in pages
     url: https://signin.ohauthcat.com/
     slug: hosted-sign-in
+  # The API the hosted sign-in pages call; the page shows both as one row.
+  - name: Hosted sign-in API
+    url: https://login.ohauthcat.com/healthz
+    slug: hosted-sign-in-api
   - name: SCIM
     url: https://scim.ohauthcat.com/healthz
     slug: scim
